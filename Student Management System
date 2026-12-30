@@ -1,0 +1,65 @@
+students = []
+
+def add_student(roll, name, course, marks):
+    for s in students:
+        if s["roll"] == roll:
+            print(f"Error: Roll number{roll} already exists!")
+            return
+        if marks<0 or marks>100:
+            print("Error: Marks must be between 0 and 100")
+            return
+    students.append({
+        "roll": roll,
+        "name": name,
+        "course": course,
+        "marks": marks
+        })
+    print(f"Added: {name} (Roll {roll})")
+
+def display_all():
+    if not students:
+        print("No records found")
+        return
+    print("\n--- All Student Records ---")
+    for s in students:
+        print(f"Roll: {s['roll']} | Name: {s['name']} | Course: {s['course']} | Marks: {s['marks']}")
+
+def search_student(roll):
+    for s in students:
+        if s["roll"] == roll:
+            print(f"Found: {s['name']} ({s['course']}) - Marks: {s['marks']}")
+            return
+    print(f"Student with Roll {roll} not found")
+
+def show_analytics():
+    if not students:
+        print("No data for analytics")
+        return
+    total = len(students)
+    avg = sum(s["marks"] for s in students) / total
+    topper = max(students, key=lambda x:x["marks"])
+    print(f"\n Total Students: {total} | Average Marks: {avg: .2f}")
+    print(f"Top Scorer: {topper['name']} ({topper['marks']} marks)")
+
+add_student(101, "Aman", "BCA", 88)
+add_student(102, "Neha", "BBA", 94)
+add_student(101, "Duplicate", "BCA", 70)
+add_student(103, "Ravi", "BCA", 76)
+display_all()
+search_student(102)
+show_analytics()
+
+#Output:
+Added: Aman (Roll 101)
+Added: Neha (Roll 102)
+Error: Roll number101 already exists!
+Added: Ravi (Roll 103)
+
+--- All Student Records ---
+Roll: 101 | Name: Aman | Course: BCA | Marks: 88
+Roll: 102 | Name: Neha | Course: BBA | Marks: 94
+Roll: 103 | Name: Ravi | Course: BCA | Marks: 76
+Found: Neha (BBA) - Marks: 94
+
+ Total Students: 3 | Average Marks:  86.00
+Top Scorer: Neha (94 marks)
