@@ -1,0 +1,84 @@
+import numpy as np
+import pandas as pd
+
+emp_data = {
+    "Emp_ID": [101, 102, 103, 104, 105, 106, 107, 108],
+    "Name": ["Aman", "Naina", "Rahul", "Priya", "Karan", "Rohit", "Vickey", "Anaya"],
+    "Department": ["IT", "HR", "IT", "Finance", "Sales", "HR", "IT", "Finance"],
+    "Experience_Yrs": [3, 5, 6, 4, 2, 7, 1, 5],
+    "Salary": [52000, 45000, 68000, 58000, 36000, 54000, 42000, 61000]
+}
+df = pd.DataFrame(emp_data)
+
+print("--- First 5 Records ---")
+print(df.head())
+
+print("\nDataset Shape (rows, cols):", df.shape)
+
+print("\n--- Statistical Summary ---")
+print(df[["Experience_Yrs", "Salary"]].describe().round(2))
+
+print("\n--- Employee Count by Department")
+print(df["Department"].value_counts())
+
+print("\n--- Department-wise Salary Analysis ---")
+dept_salary = df.groupby("Department")["Salary"].agg(["count", "mean", "min", "max"])
+print(dept_salary.round(2))
+
+salaries_arr = df["Salary"].to_numpy()
+print("\nTotal Monthly Payroll: Rs.", np.sum(salaries_arr))
+print("Average Salary: Rs.", np.mean(salaries_arr))
+
+top_emp = df.loc[df["Salary"].idxmax()]
+print(f"Highest Paid:{top_emp['Name']} ({top_emp['Department']}) - Rs.{top_emp['Salary']}")
+
+print("\n--- Employess Earning >= 55,000 ---")
+print(df[df["Salary"] >= 55000][["Emp_ID", "Name", "Department", "Salary"]])
+
+#Output:
+--- First 5 Records ---
+   Emp_ID   Name Department  Experience_Yrs  Salary
+0     101   Aman         IT               3   52000
+1     102  Naina         HR               5   45000
+2     103  Rahul         IT               6   68000
+3     104  Priya    Finance               4   58000
+4     105  Karan      Sales               2   36000
+
+Dataset Shape (rows, cols): (8, 5)
+
+--- Statistical Summary ---
+       Experience_Yrs   Salary
+count            8.00      8.0
+mean             4.12  52000.0
+std              2.03  10569.5
+min              1.00  36000.0
+25%              2.75  44250.0
+50%              4.50  53000.0
+75%              5.25  58750.0
+max              7.00  68000.0
+
+--- Employee Count by Department
+Department
+IT         3
+HR         2
+Finance    2
+Sales      1
+Name: count, dtype: int64
+
+--- Department-wise Salary Analysis ---
+            count     mean    min    max
+Department                              
+Finance         2  59500.0  58000  61000
+HR              2  49500.0  45000  54000
+IT              3  54000.0  42000  68000
+Sales           1  36000.0  36000  36000
+
+Total Monthly Payroll: Rs. 416000
+Average Salary: Rs. 52000.0
+Highest Paid:Rahul (IT) - Rs.68000
+
+--- Employess Earning >= 55,000 ---
+   Emp_ID   Name Department  Salary
+2     103  Rahul         IT   68000
+3     104  Priya    Finance   58000
+7     108  Anaya    Finance   61000
