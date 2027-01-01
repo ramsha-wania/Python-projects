@@ -1,0 +1,43 @@
+import numpy as np
+import pandas as pd
+
+raw_data = {
+    "Order_ID": [1001, 1002, 1002, 1003, 1004, 1005, 1006],
+    "Order_Date": ["2026-02-01", "2026-02-02", "2026-02-02", "2026-02-03", "2026-02-04", "2026-02-05", "2026-02-06"],
+    "Customer": ["Aman", "Neha", "Neha", "None", "Ravi", "Priya", "Karan"],
+    "Qty": ["1", "2", "2", "1", "1", np.nan, "3"],
+    "Unit_Price": [52000, 600, 600, 1500, 11000, 22000, 1800]
+}
+df = pd.DataFrame(raw_data)
+print("--- Raw Dataset Shape:", df.shape)
+
+df = df.drop_duplicates(subset=["Order_ID"], keep="first").copy()
+df["Customer"] = df["Customer"].fillna("Walk-in").str.strip().str.title()
+
+df["Order_Date"] = pd.to_datetime(df["Order_Date"])
+df["Qty"] = pd.to_numeric(df["Qty"], errors="coerce")
+df["Qty"] = df["Qty"].fillna(1).astype(int)
+
+df["Total_Sales"] = df["Qty"]*df["Unit_Price"]
+df["Order_Size"] = df["Total_Sales"].apply(lambda x: "High" if x>= 15000 else "Standard")
+
+df = df.sort_values(by="Total_Sales", ascending=False).reset_index(drop=True)
+df.to_csv("Cleaned_sales_data.csv", index=False)
+
+print("\n--- Cleaned Sales Data ---")
+print(df)
+print("\n Exported succesfully to: cleaned_sales_data.csv")
+
+#Output
+--- Raw Dataset Shape: (7, 5)
+
+--- Cleaned Sales Data ---
+   Order_ID Order_Date Customer  Qty  Unit_Price  Total_Sales Order_Size
+0      1001 2026-02-01     Aman    1       52000        52000       High
+1      1005 2026-02-05    Priya    1       22000        22000       High
+2      1004 2026-02-04     Ravi    1       11000        11000   Standard
+3      1006 2026-02-06    Karan    3        1800         5400   Standard
+4      1003 2026-02-03     None    1        1500         1500   Standard
+5      1002 2026-02-02     Neha    2         600         1200   Standard
+
+ Exported succesfully to: cleaned_sales_data.csv
