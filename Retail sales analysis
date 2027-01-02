@@ -1,0 +1,76 @@
+import pandas as pd
+import matplotlib.pyplot as plt
+import seaborn as sns
+
+data = {
+    "Month": ["January", "January", "February", "February", "March", "March", "April", "April"],
+    "Region": ["North", "South", "North", "West", "South", "West", "North", "South"],
+    "Product": ["Laptop", "Phone", "Phone", "Laptop", "Table", "Phone", "Laptop", "Tablet"],
+    "Quantity": [3, 8, 10, 4, 6, 9, 5, 7],
+    "Revenue": [150000, 120000, 150000, 200000, 90000, 135000, 250000, 105000]
+
+}
+df = pd.DataFrame(data)
+
+print("Total Revenue: Rs.", df["Revenue"].sum())
+print("Average Order Revenue Rs.", df["Revenue"].mean())
+print("Correlation (Qty vs Revenue):", round(df["Quantity"].corr(df["Revenue"]), 2))
+
+prod_perf = df.groupby("Product")["Revenue"].sum().sort_values(ascending=False)
+print("\n--- Revenue by Product ---\n", prod_perf)
+
+reg_perf = df.groupby("Region")["Revenue"].agg(["count", "sum", "mean"])
+print("\n--- Regional Summary ---\n", reg_perf)
+
+month_order = ["Jan", "Feb", "Mar", "Apr"]
+monthly = df.groupby("Month")["Revenue"].sum().reindex(month_order).reset_index()
+print("\n--- Monthly Revenue ---\n", monthly)
+
+sns.set_style("whitegrid")
+
+plt.figure(figsize=(6, 4))
+sns.barplot(x=prod_perf.index, y=prod_perf.values, color="#1e3a8a")
+plt.title("Total Revenue by Product")
+plt.ylabel("Revenue (Rs.)")
+plt.tight_layout()
+plt.savefig("product_revenue.png")
+plt.close()
+
+plt.figure(figsize=(6, 4))
+plt.plot(monthly["Month"], monthly["Revenue"], marker="o", color="#0f766e", linewidth=2)
+plt.title("Monthly Revenue Trend")
+plt.ylabel("Revenue (Rs.)")
+plt.tight_layout()
+plt.savefig("monthly_trend.png")
+plt.close()
+
+print("\nCharts saved: product_revenue.png, monthly_trend.png")
+
+#Output:
+Total Revenue: Rs. 1200000
+Average Order Revenue Rs. 150000.0
+Correlation (Qty vs Revenue): -0.39
+
+--- Revenue by Product ---
+ Product
+Laptop    600000
+Phone     405000
+Tablet    105000
+Table      90000
+Name: Revenue, dtype: int64
+
+--- Regional Summary ---
+         count     sum           mean
+Region                              
+North       3  550000  183333.333333
+South       3  315000  105000.000000
+West        2  335000  167500.000000
+
+--- Monthly Revenue ---
+   Month  Revenue
+0   Jan      NaN
+1   Feb      NaN
+2   Mar      NaN
+3   Apr      NaN
+
+Charts saved: product_revenue.png, monthly_trend.png
